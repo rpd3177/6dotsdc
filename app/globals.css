@@ -204,22 +204,32 @@ button.generate:disabled {
   color: #6b6b6b;
 }
 
-.post-body {
+.char-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: #6b6b6b;
+  font-variant-numeric: tabular-nums;
+}
+
+.char-count.over {
+  color: #d11a2a;
+  font-weight: 600;
+}
+
+textarea.post-edit {
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  background: #fff;
+  color: #1a1a1a;
   padding: 16px;
-  white-space: pre-wrap;
   font-size: 14px;
+  line-height: 1.55;
 }
 
-.hashtags {
-  padding: 0 16px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.hashtag {
-  color: #0a66c2;
-  font-size: 13px;
+textarea.post-edit:focus {
+  outline: none;
+  background: #fbfcfe;
 }
 
 .copy-btn {

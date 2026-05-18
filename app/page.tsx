@@ -19,9 +19,12 @@ const TONES = [
   "Educational",
 ];
 
-const PLATFORM_META: Record<Platform, { label: string; handle: string; initial: string }> = {
-  linkedin: { label: "LinkedIn", handle: "Your Name · 1st", initial: "Y" },
-  instagram: { label: "Instagram", handle: "yourbrand", initial: "Y" },
+const PLATFORM_META: Record<
+  Platform,
+  { label: string; handle: string; initial: string; limit: number }
+> = {
+  linkedin: { label: "LinkedIn", handle: "Your Name · 1st", initial: "Y", limit: 3000 },
+  instagram: { label: "Instagram", handle: "yourbrand", initial: "Y", limit: 2200 },
 };
 
 export default function Home() {
@@ -135,13 +138,18 @@ export default function Home() {
 }
 
 function PostCard({ post }: { post: Post }) {
-  const [copied, setCopied] = useState(false);
   const meta = PLATFORM_META[post.platform];
-  const fullText =
-    post.body + "\n\n" + post.hashtags.map((h) => `#${h}`).join(" ");
+  const hashtagLine = post.hashtags.map((h) => `#${h}`).join(" ");
+  const initialText = hashtagLine ? `${post.body}\n\n${hashtagLine}` : post.body;
+
+  const [text, setText] = useState(initialText);
+  const [copied, setCopied] = useState(false);
+
+  const count = text.length;
+  const over = count > meta.limit;
 
   const copy = async () => {
-    await navigator.clipboard.writeText(fullText);
+    await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -154,17 +162,16 @@ function PostCard({ post }: { post: Post }) {
           <div className="name">{meta.label} preview</div>
           <div className="sub">{meta.handle}</div>
         </div>
-      </div>
-      <div className="post-body">{post.body}</div>
-      {post.hashtags.length > 0 && (
-        <div className="hashtags">
-          {post.hashtags.map((h) => (
-            <span key={h} className="hashtag">
-              #{h}
-            </span>
-          ))}
+        <div className={`char-count ${over ? "over" : ""}`}>
+          {count.toLocaleString()} / {meta.limit.toLocaleString()}
         </div>
-      )}
+      </div>
+      <textarea
+        className="post-edit"
+        rows={9}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
       <button className="copy-btn" onClick={copy}>
         {copied ? "Copied!" : "Copy post"}
       </button>
